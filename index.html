@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>DealScribe – Baat pakki, hisaab saaf</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">📋</span>
+        <div>
+          <h1>DealScribe</h1>
+          <p class="tagline">Baat pakki, hisaab saaf</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <button id="btn-new-deal" class="btn-mega" onclick="App.goTo('record')">
+        <span class="mic-pulse">🎙️</span>
+        <span>Bolkar deal likhein</span>
+      </button>
+
+      <section class="deals-section">
+        <h2>📂 Aapki deals</h2>
+        <div id="deals-list">
+          <!-- Deals rendered by JS -->
+        </div>
+        <div id="no-deals" class="empty-state" style="display:none">
+          <span>🤝</span>
+          <p>Abhi tak koi deal nahi hai.<br/>Upar button dabao aur bolo!</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RECORD SCREEN -->
+  <div id="screen-record" class="screen">
+    <header class="screen-header">
+      <button class="btn-back" onclick="App.goTo('home')">← Wapas</button>
+      <h2>🎙️ Deal bolo</h2>
+    </header>
+    <main class="record-main">
+      <div class="record-status" id="record-status">
+        <span id="status-text">Mic dabao aur apni deal bolo</span>
+      </div>
+
+      <button id="btn-mic" class="btn-mic-big" onclick="Speech.toggle()">
+        <span id="mic-icon">🎙️</span>
+        <span id="mic-label">Mic shuru karo</span>
+      </button>
+
+      <div id="live-transcript-box" class="transcript-box" style="display:none">
+        <p class="box-label">📝 Aap kya bol rahe hain:</p>
+        <p id="live-transcript"></p>
+      </div>
+
+      <div class="fallback-section">
+        <p class="box-label">✍️ Ya yahan type karo (agar mic kaam na kare):</p>
+        <textarea id="fallback-text" class="fallback-textarea" rows="4"
+          placeholder="Yahan type karo... jaise: Sharma ji ke ghar painting karni hai, 8000 mein, 2000 advance, Monday se..."></textarea>
+      </div>
+
+      <!-- Sample chips -->
+      <div class="chips-section">
+        <p class="box-label">💡 Yeh try karo (tap karo):</p>
+        <div class="chips">
+          <button class="chip" onclick="Speech.loadSample(0)">
+            Painting · ₹8000 · Advance ₹2000
+          </button>
+          <button class="chip" onclick="Speech.loadSample(1)">
+            Bijli · Dhai hazaar · Kal se
+          </button>
+          <button class="chip" onclick="Speech.loadSample(2)">
+            Almari · ₹15000 (correction) · Somvar
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-primary full-width" onclick="App.processTranscript()">
+        ✅ Aage badhein
+      </button>
+    </main>
+  </div>
+
+  <!-- REVIEW SCREEN -->
+  <div id="screen-review" class="screen">
+    <header class="screen-header">
+      <button class="btn-back" onclick="App.goTo('record')">← Wapas</button>
+      <h2>📋 Deal ki jaankaari</h2>
+    </header>
+    <main class="review-main">
+      <div id="review-fields" class="fields-grid">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="tts-controls">
+        <button class="btn-secondary" onclick="App.readAloud()">
+          🔊 Sunao mujhe
+        </button>
+      </div>
+
+      <!-- Add work amendment -->
+      <div class="amendment-box">
+        <p class="box-label">➕ Naya kaam jodo</p>
+        <div class="input-row">
+          <input type="text" id="amendment-text" class="text-input" placeholder="jaise: ek kamra aur, 2000 extra" />
+          <button class="btn-small" onclick="App.addAmendment()">🎙️ Jodo</button>
+        </div>
+      </div>
+
+      <!-- Payment received -->
+      <div class="payment-box">
+        <p class="box-label">💰 Payment mili</p>
+        <div class="input-row">
+          <input type="text" id="payment-text" class="text-input" placeholder="jaise: 3000 aur mil gaye" />
+          <button class="btn-small" onclick="App.addPayment()">✅ Jodo</button>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        ℹ️ Yeh sirf ek sahmati ka record hai, koi kanuni dastavez nahi.
+      </div>
+
+      <div class="action-row">
+        <button class="btn-danger" onclick="App.correctDeal()">✏️ Badlo</button>
+        <button class="btn-primary" onclick="App.confirmDeal()">✅ Sahi hai</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- SHARE SCREEN -->
+  <div id="screen-share" class="screen">
+    <header class="screen-header">
+      <button class="btn-back" onclick="App.goTo('review')">← Wapas</button>
+      <h2>📤 Share karo</h2>
+    </header>
+    <main class="share-main">
+      <div class="share-card">
+        <p class="box-label">🔗 Customer ka link</p>
+        <div class="link-box">
+          <input type="text" id="customer-link" class="link-input" readonly />
+          <button class="btn-small" onclick="App.copyLink()">📋 Copy</button>
+        </div>
+      </div>
+
+      <div class="qr-placeholder">
+        <div id="qr-canvas-wrap">
+          <canvas id="qr-canvas"></canvas>
+        </div>
+        <p class="qr-label">QR scan karo ya link share karo</p>
+      </div>
+
+      <div class="share-actions">
+        <button class="btn-whatsapp" onclick="App.shareWhatsapp()">
+          💬 WhatsApp pe bhejo
+        </button>
+        <button class="btn-preview" onclick="App.openCustomerView()">
+          👁️ Customer view dekho
+        </button>
+      </div>
+
+      <button class="btn-secondary full-width" onclick="App.goTo('home')" style="margin-top:1rem">
+        🏠 Home par jaao
+      </button>
+    </main>
+  </div>
+
+  <!-- CUSTOMER VIEW SCREEN -->
+  <div id="screen-customer" class="screen">
+    <header class="screen-header customer-header">
+      <div class="logo-small">
+        <span>📋</span> <strong>DealScribe</strong>
+      </div>
+    </header>
+    <main class="customer-main">
+      <div class="customer-banner">
+        <span>🤝</span>
+        <div>
+          <h2 id="customer-title">Deal ki jaankaari</h2>
+          <p id="customer-subtitle">Neeche dekhein aur confirm karein</p>
+        </div>
+      </div>
+
+      <div id="customer-fields" class="fields-grid customer-fields">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="tts-controls">
+        <button class="btn-secondary" onclick="App.customerReadAloud()">
+          🔊 Sunao mujhe
+        </button>
+      </div>
+
+      <div class="disclaimer">
+        ℹ️ Yeh sirf ek sahmati ka record hai, koi kanuni dastavez nahi.
+      </div>
+
+      <div id="customer-confirmed-banner" class="confirmed-banner" style="display:none">
+        <span>✅</span> Aapne is deal ko confirm kar diya hai.
+      </div>
+
+      <div id="customer-actions" class="action-row">
+        <button class="btn-danger" onclick="App.customerReject()">❌ Nahi, badlav chahiye</button>
+        <button class="btn-primary" onclick="App.customerConfirm()">✅ Haan, sahi hai</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- TIMELINE SCREEN -->
+  <div id="screen-timeline" class="screen">
+    <header class="screen-header">
+      <button class="btn-back" onclick="App.goTo('home')">← Wapas</button>
+      <h2>📜 Deal ka itihaas</h2>
+    </header>
+    <main class="timeline-main">
+      <div id="timeline-content">
+        <!-- Rendered by JS -->
+      </div>
+      <button class="btn-danger full-width" onclick="App.deleteDeal()">
+        🗑️ Yeh record mitao
+      </button>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
